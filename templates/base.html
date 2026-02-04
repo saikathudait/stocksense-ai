@@ -1,0 +1,407 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StockSense AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <div class="market-bg" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="gridFade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.08)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+        </linearGradient>
+        <linearGradient id="lineUp" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#00D9FF"/>
+          <stop offset="100%" stop-color="#00FF88"/>
+        </linearGradient>
+        <linearGradient id="lineDown" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7C3AED"/>
+          <stop offset="100%" stop-color="#F43F5E"/>
+        </linearGradient>
+        <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="rgba(0,217,255,0.0)"/>
+          <stop offset="60%" stop-color="rgba(0,217,255,0.15)"/>
+          <stop offset="100%" stop-color="rgba(255,168,0,0.25)"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#gridFade)" />
+      <g stroke="rgba(255,255,255,0.08)" stroke-width="1">
+        <path d="M0 160 H1200" />
+        <path d="M0 320 H1200" />
+        <path d="M0 480 H1200" />
+        <path d="M0 640 H1200" />
+        <path d="M150 0 V800" />
+        <path d="M300 0 V800" />
+        <path d="M450 0 V800" />
+        <path d="M600 0 V800" />
+        <path d="M750 0 V800" />
+        <path d="M900 0 V800" />
+        <path d="M1050 0 V800" />
+      </g>
+
+      <g class="market-data">
+        <text x="40" y="120">3,246.10</text>
+        <text x="210" y="120">1,845.70</text>
+        <text x="380" y="120">8,403.20</text>
+        <text x="560" y="120">2,347.90</text>
+        <text x="740" y="120">15,488.40</text>
+        <text x="920" y="120">6,242.35</text>
+
+        <text x="80" y="260">+1.24%</text>
+        <text x="260" y="260">-0.42%</text>
+        <text x="430" y="260">+0.78%</text>
+        <text x="610" y="260">+1.12%</text>
+        <text x="790" y="260">-0.33%</text>
+        <text x="970" y="260">+0.95%</text>
+
+        <text x="60" y="420">4,612.30</text>
+        <text x="240" y="420">9,015.80</text>
+        <text x="420" y="420">1,224.50</text>
+        <text x="600" y="420">7,420.60</text>
+        <text x="780" y="420">2,980.90</text>
+        <text x="960" y="420">5,110.15</text>
+      </g>
+
+      <g class="market-bars">
+        <rect x="60" y="600" width="12" height="120" rx="4" />
+        <rect x="110" y="560" width="12" height="160" rx="4" />
+        <rect x="160" y="640" width="12" height="80" rx="4" />
+        <rect x="210" y="520" width="12" height="200" rx="4" />
+        <rect x="260" y="580" width="12" height="140" rx="4" />
+        <rect x="310" y="620" width="12" height="100" rx="4" />
+        <rect x="360" y="540" width="12" height="180" rx="4" />
+        <rect x="410" y="600" width="12" height="120" rx="4" />
+        <rect x="460" y="500" width="12" height="220" rx="4" />
+        <rect x="510" y="620" width="12" height="100" rx="4" />
+        <rect x="560" y="560" width="12" height="160" rx="4" />
+        <rect x="610" y="640" width="12" height="80" rx="4" />
+        <rect x="660" y="520" width="12" height="200" rx="4" />
+        <rect x="710" y="580" width="12" height="140" rx="4" />
+        <rect x="760" y="600" width="12" height="120" rx="4" />
+        <rect x="810" y="540" width="12" height="180" rx="4" />
+        <rect x="860" y="620" width="12" height="100" rx="4" />
+        <rect x="910" y="500" width="12" height="220" rx="4" />
+        <rect x="960" y="640" width="12" height="80" rx="4" />
+        <rect x="1010" y="560" width="12" height="160" rx="4" />
+        <rect x="1060" y="600" width="12" height="120" rx="4" />
+      </g>
+
+      <g class="market-lines">
+        <path id="market-line-path" class="market-line main" d="M0 520 L120 470 L220 520 L320 410 L420 450 L520 350 L640 390 L760 300 L900 320 L1040 240 L1200 160" />
+        <path class="market-line head" d="M0 520 L120 470 L220 520 L320 410 L420 450 L520 350 L640 390 L760 300 L900 320 L1040 240 L1200 160" />
+      </g>
+      <g class="market-head">
+        <polygon class="market-arrow" points="0,-7 14,0 0,7">
+          <animateMotion dur="6s" repeatCount="indefinite" rotate="auto">
+            <mpath href="#market-line-path"/>
+          </animateMotion>
+        </polygon>
+      </g>
+
+      <rect width="1200" height="800" fill="url(#glow)" />
+    </svg>
+  </div>
+
+  <header class="top-bar" id="top-bar">
+    <div class="ticker">
+      <div class="ticker-track" id="ticker-track">
+        <div class="ticker-pill" data-change="pos">
+          <span class="symbol">AAPL</span>
+          <span class="price">189.12</span>
+          <span class="change up">+1.24%</span>
+          <span class="arrow">↗</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 9 L8 6 L14 8 L20 3 L28 5 L34 2 L40 4"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="pos">
+          <span class="symbol">NVDA</span>
+          <span class="price">548.31</span>
+          <span class="change up">+2.40%</span>
+          <span class="arrow">↗</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 10 L6 8 L14 6 L20 7 L28 3 L34 2 L40 1"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="neg">
+          <span class="symbol">TSLA</span>
+          <span class="price">242.19</span>
+          <span class="change down">-0.60%</span>
+          <span class="arrow">↘</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 3 L8 5 L14 4 L20 6 L28 8 L34 9 L40 11"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="neutral">
+          <span class="symbol">DOW</span>
+          <span class="price">38,112</span>
+          <span class="change neutral">-0.12%</span>
+          <span class="arrow">↘</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 6 L8 6 L16 7 L24 6 L32 7 L40 6"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="pos">
+          <span class="symbol">S&P</span>
+          <span class="price">4,706</span>
+          <span class="change up">+0.41%</span>
+          <span class="arrow">↗</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 9 L8 8 L14 6 L20 5 L28 4 L34 2 L40 1"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="pos">
+          <span class="symbol">MSFT</span>
+          <span class="price">401.22</span>
+          <span class="change up">+0.88%</span>
+          <span class="arrow">↗</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 10 L6 9 L12 7 L18 8 L24 6 L32 4 L40 2"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="neg">
+          <span class="symbol">META</span>
+          <span class="price">312.09</span>
+          <span class="change down">-0.32%</span>
+          <span class="arrow">↘</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 2 L8 4 L14 5 L20 6 L28 8 L34 9 L40 10"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="pos">
+          <span class="symbol">AMD</span>
+          <span class="price">152.45</span>
+          <span class="change up">+1.12%</span>
+          <span class="arrow">↗</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 11 L8 9 L14 8 L20 6 L28 4 L34 3 L40 1"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="neutral">
+          <span class="symbol">VIX</span>
+          <span class="price">13.90</span>
+          <span class="change neutral">+0.02%</span>
+          <span class="arrow">↗</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 6 L8 6 L14 6 L20 7 L28 6 L34 6 L40 6"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="pos">
+          <span class="symbol">AMZN</span>
+          <span class="price">165.48</span>
+          <span class="change up">+0.76%</span>
+          <span class="arrow">↗</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 10 L8 8 L14 9 L20 6 L28 5 L34 3 L40 2"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="neg">
+          <span class="symbol">GOOGL</span>
+          <span class="price">142.09</span>
+          <span class="change down">-0.21%</span>
+          <span class="arrow">↘</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 3 L8 4 L14 6 L20 5 L28 7 L34 9 L40 10"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="pos">
+          <span class="symbol">JPM</span>
+          <span class="price">175.64</span>
+          <span class="change up">+0.58%</span>
+          <span class="arrow">↗</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 9 L8 8 L14 7 L20 6 L28 5 L34 4 L40 3"/></svg>
+        </div>
+        <span class="ticker-sep"></span>
+        <div class="ticker-pill" data-change="pos">
+          <span class="symbol">NFLX</span>
+          <span class="price">512.30</span>
+          <span class="change up">+1.08%</span>
+          <span class="arrow">↗</span>
+          <svg class="mini-spark" viewBox="0 0 40 12"><path d="M0 11 L8 9 L14 8 L20 6 L28 4 L34 3 L40 2"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      {% if session.get('user_id') %}
+      <div class="action-group">
+        <div class="search-pill">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Search tickers">
+        </div>
+        <button class="icon-btn refresh" type="button" title="Refresh">
+          ⟳
+        </button>
+        <button class="icon-btn notify" type="button" title="Notifications">
+          🔔
+          <span class="badge">3</span>
+        </button>
+        <div class="avatar">
+          <span class="online-dot"></span>
+          <span>{{ session.get('username', 'U')[:1]|upper }}</span>
+        </div>
+      </div>
+      {% else %}
+      <nav class="top-nav">
+        <a class="{% if active_page == 'home' %}active{% endif %}" href="{{ url_for('home') }}"> Home</a>
+        <a class="{% if active_page == 'about' %}active{% endif %}" href="{{ url_for('about') }}"> About</a>
+        <a class="{% if active_page == 'login' %}active{% endif %}" href="{{ url_for('login') }}"> Login</a>
+        <a href="{{ url_for('register') }}" class="register-btn"> Register</a>
+      </nav>
+      {% endif %}
+
+      <div class="status-card" aria-live="polite">
+        <div class="market-pill">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="market-status">Market Closed</span>
+        </div>
+        <div class="clock-card">
+          <span class="clock-icon"></span>
+          <span id="clock">--:--:--</span>
+        </div>
+        <div class="update-pill">
+          <span class="live-dot"></span>
+          <span id="last-updated">Updated just now</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% if session.get('user_id') %}
+  <aside class="sidebar">
+    <div class="logo-card">
+      <a class="logo-link" href="{{ url_for('home') }}">
+        <div class="logo-orbit">
+          <img class="logo-mark" src="{{ url_for('static', filename='images/stock-sense-logo.svg') }}" alt="StockSense AI logo">
+          <span class="logo-ring ring-one"></span>
+          <span class="logo-ring ring-two"></span>
+        </div>
+        <div class="logo-text">
+          <span class="logo-name">StockSense AI</span>
+          <span class="logo-sub">Market Intelligence</span>
+        </div>
+      </a>
+    </div>
+    <nav class="side-nav">
+      <a class="nav-item {% if active_page == 'home' %}active{% endif %}" data-accent="home" href="{{ url_for('home') }}">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-text">Home</span>
+        <span class="nav-chevron">›</span>
+      </a>
+      <a class="nav-item {% if active_page == 'predict' %}active{% endif %}" data-accent="predict" href="{{ url_for('predict') }}">
+        <span class="nav-icon">📈</span>
+        <span class="nav-text">Prediction</span>
+        <span class="nav-chevron">›</span>
+      </a>
+      <a class="nav-item {% if active_page == 'insights' %}active{% endif %}" data-accent="insights" href="{{ url_for('insights') }}">
+        <span class="nav-icon">📊</span>
+        <span class="nav-text">Data Insights</span>
+        <span class="nav-chevron">›</span>
+      </a>
+      <a class="nav-item {% if active_page == 'history' %}active{% endif %}" data-accent="history" href="{{ url_for('history') }}">
+        <span class="nav-icon">🕒</span>
+        <span class="nav-text">History</span>
+        <span class="nav-chevron">›</span>
+      </a>
+      <div class="nav-divider"></div>
+      <a class="nav-item" data-accent="logout" href="{{ url_for('logout') }}">
+        <span class="nav-icon">⏻</span>
+        <span class="nav-text">Logout</span>
+        <span class="nav-chevron">›</span>
+      </a>
+    </nav>
+  </aside>
+  {% endif %}
+
+  <main class="{{ 'app' if session.get('user_id') else 'landing' }}">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© <span id="footer-year"></span> StockSense AI</span>
+      <span class="footer-sep">•</span>
+      <span>Market insights, simplified.</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      const clock = document.getElementById('clock');
+      const status = document.getElementById('market-status');
+      const dot = document.getElementById('status-dot');
+      if (!clock || !status) return;
+      clock.textContent = now.toLocaleTimeString();
+
+      const hour = now.getHours();
+      const isWeekday = now.getDay() >= 1 && now.getDay() <= 5;
+      const isOpen = isWeekday && hour >= 9 && hour < 16;
+      status.textContent = isOpen ? 'Market Open' : 'Market Closed';
+      status.classList.toggle('open', isOpen);
+      if (dot) {
+        dot.classList.toggle('open', isOpen);
+      }
+    }
+
+    function initTicker() {
+      const track = document.getElementById('ticker-track');
+      if (!track || track.dataset.ready) return;
+      track.innerHTML += track.innerHTML;
+      track.dataset.ready = 'true';
+    }
+
+    function initNavbarScroll() {
+      const topBar = document.getElementById('top-bar');
+      if (!topBar) return;
+      const onScroll = () => {
+        topBar.classList.toggle('scrolled', window.scrollY > 10);
+      };
+      window.addEventListener('scroll', onScroll);
+      onScroll();
+    }
+
+    function initLastUpdated() {
+      const label = document.getElementById('last-updated');
+      if (!label) return;
+      const started = Date.now();
+      const tick = () => {
+        const diff = Math.floor((Date.now() - started) / 1000);
+        if (diff < 5) {
+          label.textContent = 'Updated just now';
+        } else if (diff < 60) {
+          label.textContent = `Updated ${diff}s ago`;
+        } else {
+          const mins = Math.floor(diff / 60);
+          label.textContent = `Updated ${mins}m ago`;
+        }
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function initMarketLine() {
+      const path = document.getElementById('market-line-path');
+      if (!path || !path.getTotalLength) return;
+      const length = path.getTotalLength();
+      document.documentElement.style.setProperty('--line-length', length);
+      const head = document.querySelector('.market-line.head');
+      if (head) {
+        head.style.strokeDasharray = `${Math.round(length * 0.08)} ${Math.round(length)}`;
+        head.style.strokeDashoffset = `${Math.round(length)}`;
+      }
+      path.style.strokeDasharray = `${Math.round(length)}`;
+      path.style.strokeDashoffset = `${Math.round(length)}`;
+    }
+
+    updateClock();
+    initTicker();
+    initMarketLine();
+    initNavbarScroll();
+    initLastUpdated();
+    const yearEl = document.getElementById('footer-year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>

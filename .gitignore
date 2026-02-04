@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Local data / cache
+data/app.db
+*.sqlite3
+*.db
+
+# Model artifacts (keep out of Git; use LFS or releases if needed)
+models/*.pkl
+models/*.joblib
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/

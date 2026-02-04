@@ -1,0 +1,65 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-card">
+    <p class="eyebrow">Data Insights</p>
+    <h1>Your Prediction Summary</h1>
+    <p class="subhead">A quick look at recent activity and confidence trends.</p>
+  </div>
+</section>
+
+<section class="glass-card">
+  <div class="panel-header">
+    <div>
+      <h2>Performance Snapshot</h2>
+      <p>Totals are based on your stored prediction history.</p>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Total predictions</span>
+      <strong>{{ stats.total }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Up signals</span>
+      <strong>{{ stats.up }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Down signals</span>
+      <strong>{{ stats.down }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Average confidence</span>
+      <strong>
+        {% if stats.avg_confidence != '--' %}
+          {{ stats.avg_confidence }}%
+        {% else %}
+          --
+        {% endif %}
+      </strong>
+    </div>
+  </div>
+</section>
+
+<section class="glass-card" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h2>Latest Signal</h2>
+      <p>Most recent prediction summary.</p>
+    </div>
+  </div>
+  {% if latest %}
+  <p><strong>{{ latest.movement }}</strong> · Confidence
+    {% if latest.probability is not none %}
+      {{ latest.probability }}%
+    {% else %}
+      --
+    {% endif %}
+  </p>
+  <p class="text-muted">{{ latest.created_at }}</p>
+  {% else %}
+  <p>No predictions yet. Run your first prediction to populate insights.</p>
+  {% endif %}
+</section>
+{% endblock %}

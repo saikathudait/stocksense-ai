@@ -1,0 +1,8 @@
+﻿Flask>=2.3
+pandas>=2.0
+numpy>=2.0
+scikit-learn==1.6.1
+joblib>=1.2
+xgboost>=1.7
+lightgbm>=4.0
+gunicorn>=21.2

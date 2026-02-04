@@ -1,0 +1,63 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-card">
+    <p class="eyebrow">History</p>
+    <h1>Your Predictions</h1>
+    <p class="subhead">Review your recent predictions and confidence scores.</p>
+  </div>
+</section>
+
+<section class="glass-card">
+  <div class="panel-header">
+    <div>
+      <h2>Prediction Log</h2>
+      <p>Newest entries appear first.</p>
+    </div>
+  </div>
+
+  {% if history_entries %}
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Movement</th>
+          <th>Confidence</th>
+          <th>Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in history_entries %}
+        <tr>
+          <td>{{ entry.created_at }}</td>
+          <td>{{ entry.mode }}</td>
+          <td>
+            {% if entry.movement %}
+              <span class="badge-pill {% if entry.movement == 'Up' %}badge-up{% elif entry.movement == 'Down' %}badge-down{% else %}badge-neutral{% endif %}">
+                {{ entry.movement }}
+              </span>
+            {% else %}
+              <span class="badge-pill badge-neutral">Batch</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if entry.probability is not none %}
+              {{ entry.probability }}%
+            {% else %}
+              --
+            {% endif %}
+          </td>
+          <td>{{ entry.summary }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No predictions yet. Run a prediction to see history here.</p>
+  {% endif %}
+</section>
+{% endblock %}

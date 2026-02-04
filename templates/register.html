@@ -1,0 +1,26 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<section class="landing-hero">
+  <div class="auth-card">
+    <h2>Create Account</h2>
+    <p class="form-helper">Register to access predictions and history.</p>
+    {% if error %}
+    <div class="alert-panel danger" style="margin-top: 12px;">{{ error }}</div>
+    {% endif %}
+    <form method="post">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required>
+
+      <label for="confirm_password">Confirm Password</label>
+      <input id="confirm_password" name="confirm_password" type="password" required>
+
+      <button type="submit" class="cta-button">Register</button>
+    </form>
+    <p class="form-helper" style="margin-top: 12px;">Already have an account? <a href="{{ url_for('login') }}">Login</a>.</p>
+  </div>
+</section>
+{% endblock %}

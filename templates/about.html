@@ -1,0 +1,88 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<section class="landing-hero">
+  <div class="hero-card">
+    <p class="eyebrow">About StockSense AI</p>
+    <h1>Professional-grade forecasting, simplified.</h1>
+    <p class="subhead">StockSense AI delivers next‑day movement predictions using pre‑trained machine learning models and a standardized feature pipeline.</p>
+  </div>
+</section>
+
+<section class="glass-card">
+  <div class="panel-header">
+    <div>
+      <h2>Mission</h2>
+      <p>Make market analytics accessible, transparent, and fast.</p>
+    </div>
+  </div>
+  <p class="text-muted">We focus on interpretability and consistency. You get a clean signal (Up/Down) with a confidence score, presented in a modern interface designed for clarity.</p>
+</section>
+
+<section class="glass-card" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h2>Model & methodology</h2>
+      <p>Powered by XGBoost with a saved scaler for reproducibility.</p>
+    </div>
+  </div>
+  <div class="landing-grid">
+    <div class="landing-card">
+      <h3>Feature pipeline</h3>
+      <p>Return windows, moving averages, momentum, volatility, volume change, high‑low range, and VWAP.</p>
+    </div>
+    <div class="landing-card">
+      <h3>Consistent scaling</h3>
+      <p>A saved scaler ensures inputs are transformed exactly as during training.</p>
+    </div>
+    <div class="landing-card">
+      <h3>Fast inference</h3>
+      <p>Optimized for instant results, even with batch CSV uploads.</p>
+    </div>
+  </div>
+</section>
+
+<section class="glass-card" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h2>What you can do</h2>
+      <p>From quick checks to batch testing.</p>
+    </div>
+  </div>
+  <div class="landing-grid">
+    <div class="landing-card">
+      <h3>Manual predictions</h3>
+      <p>Enter feature values and see immediate Up/Down signals with confidence.</p>
+    </div>
+    <div class="landing-card">
+      <h3>Batch predictions</h3>
+      <p>Upload CSVs to process multiple rows at once.</p>
+    </div>
+    <div class="landing-card">
+      <h3>History & insights</h3>
+      <p>Track past predictions and monitor performance over time.</p>
+    </div>
+  </div>
+</section>
+
+<section class="glass-card" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h2>Limitations & disclaimer</h2>
+      <p>Use responsibly.</p>
+    </div>
+  </div>
+  <p class="text-muted">StockSense AI provides probabilistic signals based on historical data. It does not guarantee outcomes and is not financial advice.</p>
+  <p class="text-muted">Financial markets involve risk. You are responsible for your own decisions, and any actions you take are at your own risk. Please consider your financial situation and risk tolerance before acting on any signal.</p>
+</section>
+
+<section class="glass-card" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h2>Contact & support</h2>
+      <p>We’re here to help.</p>
+    </div>
+  </div>
+  <p class="text-muted">For support or feature requests, reach out to your administrator or development team.</p>
+</section>
+{% endblock %}

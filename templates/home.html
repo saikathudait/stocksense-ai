@@ -1,0 +1,112 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<section class="landing-hero">
+  <div class="hero-card hero-home">
+    <div class="hero-decor">
+      <span class="float-shape shape-one"></span>
+      <span class="float-shape shape-two"></span>
+      <span class="float-shape shape-three"></span>
+    </div>
+    <div class="hero-content">
+      <span class="hero-badge">⚡ Welcome to StockSense AI</span>
+      <h1 class="hero-headline">Professional <span>market signals</span> in plain language.</h1>
+      <p class="hero-subhead">StockSense AI transforms historical price and volume patterns into a simple next‑day direction forecast with confidence. Designed for clarity, speed, and responsible use.</p>
+      <div class="hero-actions">
+        <a class="cta-btn cta-primary" href="{{ url_for('login') }}">Login <span>→</span></a>
+        <a class="cta-btn cta-secondary" href="{{ url_for('register') }}">Create account</a>
+        <a class="cta-btn cta-tertiary" href="{{ url_for('about') }}">Learn more</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span class="stat-value">95%</span>
+          <span class="stat-label">Signal clarity</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">10</span>
+          <span class="stat-label">Feature inputs</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">Realtime</span>
+          <span class="stat-label">Insights feed</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="landing-grid">
+  <div class="landing-card">
+    <h3>Clear Signals</h3>
+    <p>See an Up/Down forecast with a confidence score, no market jargon required.</p>
+  </div>
+  <div class="landing-card">
+    <h3>Fast Inputs</h3>
+    <p>Enter 10 engineered features or upload a CSV for batch predictions.</p>
+  </div>
+  <div class="landing-card">
+    <h3>Insightful Visuals</h3>
+    <p>Real‑time charts and indicators help you understand the model’s direction.</p>
+  </div>
+  <div class="landing-card">
+    <h3>Track History</h3>
+    <p>Every prediction is saved so you can review past signals and confidence.</p>
+  </div>
+</section>
+
+<section class="glass-card" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h2>How StockSense AI works</h2>
+      <p>A simple workflow for non‑experts and analysts alike.</p>
+    </div>
+  </div>
+  <div class="landing-grid">
+    <div class="landing-card">
+      <h3>1) Prepare data</h3>
+      <p>We use returns, moving averages, volatility, volume change, range, and VWAP.</p>
+    </div>
+    <div class="landing-card">
+      <h3>2) Model prediction</h3>
+      <p>Pre‑trained XGBoost model evaluates patterns consistently using the saved scaler.</p>
+    </div>
+    <div class="landing-card">
+      <h3>3) Read the result</h3>
+      <p>Get a directional signal (Up/Down) plus confidence to guide your next step.</p>
+    </div>
+  </div>
+</section>
+
+<section class="glass-card" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h2>Who this is for</h2>
+      <p>Built for users who want clarity, not complexity.</p>
+    </div>
+  </div>
+  <div class="landing-grid">
+    <div class="landing-card">
+      <h3>Beginners</h3>
+      <p>Use sample values to explore how predictions work without deep market knowledge.</p>
+    </div>
+    <div class="landing-card">
+      <h3>Analysts</h3>
+      <p>Upload CSVs and compare signals across multiple inputs in minutes.</p>
+    </div>
+    <div class="landing-card">
+      <h3>Builders</h3>
+      <p>Integrate StockSense AI into larger workflows for rapid experimentation.</p>
+    </div>
+  </div>
+</section>
+
+<section class="glass-card" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h2>Responsible use</h2>
+      <p>Predictions are informational signals, not financial advice.</p>
+    </div>
+  </div>
+  <p class="text-muted">Markets are volatile. Use StockSense AI as one input among many and validate with your own research.</p>
+</section>
+{% endblock %}

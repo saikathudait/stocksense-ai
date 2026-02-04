@@ -1,0 +1,23 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<section class="landing-hero">
+  <div class="auth-card">
+    <h2>Login</h2>
+    <p class="form-helper">Access your prediction dashboard.</p>
+    {% if error %}
+    <div class="alert-panel danger" style="margin-top: 12px;">{{ error }}</div>
+    {% endif %}
+    <form method="post">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required>
+
+      <button type="submit" class="cta-button">Login</button>
+    </form>
+    <p class="form-helper" style="margin-top: 12px;">New here? <a href="{{ url_for('register') }}">Create an account</a>.</p>
+  </div>
+</section>
+{% endblock %}

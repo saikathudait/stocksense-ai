@@ -1,0 +1,351 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+      <div class="hero-card">
+        <div class="hero-title">
+          <div class="ai-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="18" stroke="url(#brain)" stroke-width="2"/>
+          <path d="M24 26c0-4 3-6 8-6s8 2 8 6-3 6-8 6-8 2-8 6" stroke="url(#brain)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="22" cy="40" r="2" fill="#00D9FF"/>
+          <circle cx="42" cy="24" r="2" fill="#7C3AED"/>
+          <circle cx="44" cy="44" r="2" fill="#00FF88"/>
+          <defs>
+            <linearGradient id="brain" x1="0" y1="0" x2="64" y2="64">
+              <stop stop-color="#00D9FF"/>
+              <stop offset="1" stop-color="#7C3AED"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+          <div>
+            <p class="eyebrow">AI Market Signal Lab</p>
+            <h1>StockSense AI</h1>
+            <p class="subhead">Enter your feature values or upload a CSV. The AI model predicts tomorrow’s movement and confidence.</p>
+          </div>
+        </div>
+    <!-- hero metrics removed -->
+  </div>
+</section>
+
+{% if load_errors %}
+<div class="alert-panel warning">
+  <strong>Model loading warnings:</strong>
+  <ul>
+    {% for key, message in load_errors.items() %}
+    <li>{{ key }}: {{ message }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="alert-panel danger">{{ error }}</div>
+{% endif %}
+
+<section class="content-grid">
+  <div class="glass-card input-panel">
+    <div class="panel-header">
+      <div>
+        <h2>Input Features</h2>
+        <p>Not sure what to enter? Use sample values to explore, then replace with real data.</p>
+      </div>
+      <div class="panel-actions">
+        <button type="button" class="chip" id="fill-sample">Use sample values</button>
+        <button type="button" class="chip" id="clear-form">Clear</button>
+        <a class="chip" href="{{ url_for('static', filename='sample_template.csv') }}" download>Sample CSV</a>
+      </div>
+    </div>
+
+    <div class="tab-bar" role="tablist">
+      <button type="button" class="tab active" data-tab="manual">Manual Input</button>
+      <button type="button" class="tab" data-tab="csv">CSV Upload</button>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" id="predict-form">
+      <div class="tab-panel active" data-panel="manual">
+        <div class="fields-grid">
+          {% for name in feature_names %}
+          {% set meta = feature_meta.get(name, {}) %}
+          <div class="field-card" data-accent="{{ loop.index }}">
+            <div class="field-header">
+              <label for="{{ name }}">{{ meta.get('label', name.replace('_', ' ')) }}</label>
+              <span class="info-icon" data-tooltip="{{ meta.get('help', '') }}">i</span>
+            </div>
+            <div class="field-input">
+              <input type="number" step="any" id="{{ name }}" name="{{ name }}" placeholder="{{ meta.get('placeholder', '') }}" data-sample="{{ meta.get('sample', '') }}">
+              <svg class="sparkline" viewBox="0 0 100 30" data-sparkline></svg>
+            </div>
+            <div class="field-hint">Example: {{ meta.get('sample', '') }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="csv">
+        <div class="csv-card">
+          <h3>Batch CSV Upload</h3>
+          <p>CSV must include the exact feature columns in any order.</p>
+          <input class="form-control" type="file" id="csv_file" name="csv_file" accept=".csv">
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <button type="submit" class="cta-button">Run Prediction</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="glass-card prediction-panel">
+    <div class="panel-header">
+      <div>
+        <h2>Prediction Output</h2>
+        <p>Real-time insights with confidence tracking.</p>
+      </div>
+      <div class="status-pill">AI Live</div>
+    </div>
+
+    <div class="prediction-body">
+      <div class="direction-card {% if result and result.movement == 'Up' %}positive{% elif result and result.movement == 'Down' %}negative{% endif %}">
+        <div class="direction-label">Next-day movement</div>
+        <div class="direction-value">
+          {% if result %}
+            {{ result.movement }}
+          {% else %}
+            ---
+          {% endif %}
+        </div>
+        <div class="direction-arrow">
+          {% if result and result.movement == 'Up' %}
+            ↑
+          {% elif result and result.movement == 'Down' %}
+            ↓
+          {% else %}
+            ↔
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="confidence-ring" data-confidence="{{ result.probability if result and result.probability is not none else 0 }}">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="ringGradient" x1="0" y1="0" x2="120" y2="120">
+              <stop offset="0%" stop-color="#00D9FF"/>
+              <stop offset="100%" stop-color="#7C3AED"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="50" />
+          <circle class="ring-progress" cx="60" cy="60" r="50" />
+        </svg>
+        <div class="ring-label">
+          <span class="ring-title">Confidence</span>
+          <span class="ring-value">
+            {% if result and result.probability is not none %}
+              {{ '%.0f'|format(result.probability * 100) }}%
+            {% else %}
+              --
+            {% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="visual-grid">
+      <div class="comparison-panel">
+        <h4>Historical vs Predicted</h4>
+        <div class="comparison-row">
+          <span>Recent Trend</span>
+          <div class="bar-track"><div class="bar-fill" id="trend-bar"></div></div>
+        </div>
+        <div class="comparison-row">
+          <span>Predicted Push</span>
+          <div class="bar-track"><div class="bar-fill alt" id="prediction-bar"></div></div>
+        </div>
+      </div>
+      <div class="heatmap-panel">
+        <h4>Price Heatmap</h4>
+        <div class="heatmap" id="heatmap">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-card">
+      <h3>AI Insights</h3>
+      <p>
+        {% if result %}
+          The model detected a {{ result.movement|lower }} bias based on recent momentum and volatility. Use this as a directional signal, not financial advice.
+        {% else %}
+          Run a prediction to see a natural-language summary from the AI.
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</section>
+
+{% if batch_records %}
+<section class="glass-card table-panel">
+  <div class="panel-header">
+    <div>
+      <h2>Batch Predictions</h2>
+      <p>Showing up to 200 rows.</p>
+    </div>
+    {% if batch_row_count %}
+    <span class="status-pill">{{ batch_row_count }} rows</span>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          {% for col in batch_columns %}
+          <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in batch_records %}
+        <tr>
+          {% for col in batch_columns %}
+          <td>{{ row[col] }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loader">
+    <div class="pulse-ring"></div>
+    <div class="loader-text">AI Processing</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.tab-panel');
+  const fillButton = document.getElementById('fill-sample');
+  const clearButton = document.getElementById('clear-form');
+  const inputs = document.querySelectorAll('input[data-sample]');
+  const form = document.getElementById('predict-form');
+  const overlay = document.getElementById('loading-overlay');
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => t.classList.remove('active'));
+      panels.forEach((p) => p.classList.remove('active'));
+      tab.classList.add('active');
+      const target = tab.dataset.tab;
+      document.querySelector(`[data-panel="${target}"]`).classList.add('active');
+    });
+  });
+
+  if (fillButton) {
+    fillButton.addEventListener('click', () => {
+      inputs.forEach((input) => {
+        const value = input.dataset.sample;
+        if (value !== undefined) {
+          input.value = value;
+        }
+      });
+      updateSparklines();
+      updateVisuals();
+    });
+  }
+
+  if (clearButton) {
+    clearButton.addEventListener('click', () => {
+      inputs.forEach((input) => {
+        input.value = '';
+      });
+      const fileInput = document.getElementById('csv_file');
+      if (fileInput) {
+        fileInput.value = '';
+      }
+      updateSparklines();
+      updateVisuals();
+    });
+  }
+
+  if (form && overlay) {
+    form.addEventListener('submit', () => {
+      overlay.classList.add('active');
+    });
+  }
+
+  function updateSparklines() {
+    document.querySelectorAll('[data-sparkline]').forEach((svg) => {
+      const parentInput = svg.parentElement.querySelector('input');
+      const base = parseFloat(parentInput.value || '0');
+      const points = Array.from({ length: 8 }, (_, i) => base + Math.sin(i) * 0.5 + (Math.random() - 0.5) * 0.4);
+      const max = Math.max(...points, 1);
+      const min = Math.min(...points, -1);
+      const path = points
+        .map((val, idx) => {
+          const x = (idx / (points.length - 1)) * 100;
+          const y = 30 - ((val - min) / (max - min)) * 26 - 2;
+          return `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+        })
+        .join(' ');
+      svg.innerHTML = `<path d="${path}" />`;
+    });
+  }
+
+  function updateVisuals() {
+    const r1 = parseFloat(document.getElementById('return_1d')?.value || '0');
+    const r3 = parseFloat(document.getElementById('return_3d')?.value || '0');
+    const r5 = parseFloat(document.getElementById('return_5d')?.value || '0');
+    const vol = parseFloat(document.getElementById('volatility_5')?.value || '0');
+
+    const avgReturn = (r1 + r3 + r5) / 3;
+    const norm = Math.min(Math.max((avgReturn + 0.05) / 0.1, 0), 1);
+    const trendBar = document.getElementById('trend-bar');
+    const predBar = document.getElementById('prediction-bar');
+
+    if (trendBar) trendBar.style.width = `${Math.round(norm * 100)}%`;
+    if (predBar) predBar.style.width = `${Math.min(100, Math.round(vol * 2000))}%`;
+
+    const heatmap = document.getElementById('heatmap');
+    if (heatmap) {
+      const values = [r1, r3, r5, vol, avgReturn, -r1, -r3, -r5, vol * 0.5, avgReturn * 0.8];
+      heatmap.querySelectorAll('span').forEach((cell, idx) => {
+        const v = values[idx] || 0;
+        const intensity = Math.min(Math.abs(v) * 12, 1);
+        const color = v >= 0
+          ? `rgba(0, 255, 136, ${0.2 + intensity})`
+          : `rgba(244, 63, 94, ${0.2 + intensity})`;
+        cell.style.background = color;
+      });
+    }
+  }
+
+  function updateConfidenceRing() {
+    const ring = document.querySelector('.confidence-ring');
+    if (!ring) return;
+    const value = parseFloat(ring.dataset.confidence || '0');
+    const circle = ring.querySelector('.ring-progress');
+    const radius = 50;
+    const circumference = 2 * Math.PI * radius;
+    circle.style.strokeDasharray = `${circumference}`;
+    circle.style.strokeDashoffset = `${circumference * (1 - value)}`;
+  }
+
+  document.querySelectorAll('input[type="number"]').forEach((input) => {
+    input.addEventListener('input', () => {
+      updateSparklines();
+      updateVisuals();
+    });
+  });
+
+  updateSparklines();
+  updateVisuals();
+  updateConfidenceRing();
+</script>
+{% endblock %}
